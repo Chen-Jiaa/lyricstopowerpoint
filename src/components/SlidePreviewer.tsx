@@ -1,13 +1,5 @@
 import React, { useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  Minimize2,
-  Tv,
-  Layers,
-  Eye,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Tv, Layers, Eye } from "lucide-react";
 import { LyricLine, PresentationConfig } from "../types";
 
 interface SlidePreviewerProps {
@@ -32,7 +24,8 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
         <Tv className="w-12 h-12 text-slate-400 mx-auto mb-3" />
         <h3 className="text-sm font-semibold text-slate-800">No Slide Preview Yet</h3>
         <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
-          Input your lyrics above and click "Generate PowerPoint Slides" to see a live preview of every slide.
+          Input your lyrics above and click "Generate PowerPoint Slides" to see a live preview of
+          every slide.
         </p>
       </div>
     );
@@ -48,9 +41,13 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
   const hasPinyin = !!activeLine?.pinyin?.trim();
 
   return (
-    <div className={`bg-white border border-slate-200 rounded-xl p-6 shadow-sm text-slate-900 space-y-4 ${
-      isFullscreen ? "fixed inset-0 z-50 rounded-none bg-slate-900 flex flex-col justify-between p-6 text-white" : ""
-    }`}>
+    <div
+      className={`bg-white border border-slate-200 rounded-xl p-6 shadow-sm text-slate-900 space-y-4 ${
+        isFullscreen
+          ? "fixed inset-0 z-50 rounded-none bg-slate-900 flex flex-col justify-between p-6 text-white"
+          : ""
+      }`}
+    >
       {/* Header Bar */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-200">
         <div className="flex items-center space-x-2">
@@ -60,7 +57,8 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
           <div>
             <h2 className="font-semibold text-base text-slate-900">2. Live Slide Preview</h2>
             <p className="text-xs text-slate-500">
-              Slide {safeIndex + 1} of {lines.length} • {hasPinyin ? "2 Text Boxes (Lyric + Pinyin)" : "Single Text Box (Centered)"}
+              Slide {safeIndex + 1} of {lines.length} •{" "}
+              {hasPinyin ? "2 Text Boxes (Lyric + Pinyin)" : "Single Text Box (Centered)"}
             </p>
           </div>
         </div>
@@ -98,7 +96,9 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
           {/* Text Box 1: Chinese / English Lyric Line */}
           <div
             className={`absolute left-6 right-6 px-4 py-2 transition-all flex items-center justify-center ${
-              showBoxOutlines ? "border-2 border-dashed border-orange-500 bg-orange-500/10 rounded-lg" : ""
+              showBoxOutlines
+                ? "border-2 border-dashed border-orange-500 bg-orange-500/10 rounded-lg"
+                : ""
             }`}
             style={{
               top: hasPinyin ? `${config.chineseYPos}%` : "45%",
@@ -106,7 +106,7 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
             }}
           >
             {showBoxOutlines && (
-              <span className="absolute -top-3 left-2 px-1.5 py-0.5 bg-orange-600 text-white font-mono text-[9px] rounded uppercase font-semibold">
+              <span className="absolute -top-3 left-2 px-1.5 py-0.5 bg-orange-600 text-white font-mono text-[0.53rem] rounded uppercase font-semibold">
                 Text Box 1: Lyric Line
               </span>
             )}
@@ -128,7 +128,9 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
           {(hasPinyin || showBoxOutlines) && (
             <div
               className={`absolute left-6 right-6 px-4 py-2 transition-all flex items-center justify-center ${
-                showBoxOutlines ? "border-2 border-dashed border-amber-500 bg-amber-500/10 rounded-lg" : ""
+                showBoxOutlines
+                  ? "border-2 border-dashed border-amber-500 bg-amber-500/10 rounded-lg"
+                  : ""
               }`}
               style={{
                 top: `${config.pinyinYPos}%`,
@@ -136,7 +138,7 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
               }}
             >
               {showBoxOutlines && (
-                <span className="absolute -top-3 left-2 px-1.5 py-0.5 bg-amber-600 text-white font-mono text-[9px] rounded uppercase font-semibold">
+                <span className="absolute -top-3 left-2 px-1.5 py-0.5 bg-amber-600 text-white font-mono text-[0.53rem] rounded uppercase font-semibold">
                   Text Box 2: Pinyin
                 </span>
               )}
@@ -150,13 +152,14 @@ export const SlidePreviewer: React.FC<SlidePreviewerProps> = ({
                 }}
                 className="w-full leading-relaxed drop-shadow-sm tracking-wide"
               >
-                {activeLine.pinyin || (showBoxOutlines ? <span className="opacity-40 italic">[No Pinyin]</span> : "")}
+                {activeLine.pinyin ||
+                  (showBoxOutlines ? <span className="opacity-40 italic">[No Pinyin]</span> : "")}
               </p>
             </div>
           )}
 
           {/* Slide watermark / badge */}
-          <div className="absolute bottom-3 right-4 text-[10px] opacity-40 font-mono tracking-wider text-slate-400 pointer-events-none">
+          <div className="absolute bottom-3 right-4 text-[0.59rem] opacity-40 font-mono tracking-wider text-slate-400 pointer-events-none">
             Slide {safeIndex + 1} / {lines.length}
           </div>
         </div>

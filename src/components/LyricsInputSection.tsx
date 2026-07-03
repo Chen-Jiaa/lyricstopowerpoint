@@ -1,5 +1,16 @@
 import React, { useRef, useState } from "react";
-import { Upload, FileText, Trash2, Loader2, Info, Plus, Music, CheckCircle2, AlertCircle, Layers } from "lucide-react";
+import {
+  Upload,
+  FileText,
+  Trash2,
+  Loader2,
+  Info,
+  Plus,
+  Music,
+  CheckCircle2,
+  AlertCircle,
+  Layers,
+} from "lucide-react";
 import mammoth from "mammoth";
 import { SongItem } from "../types";
 
@@ -40,7 +51,10 @@ export const LyricsInputSection: React.FC<LyricsInputSectionProps> = ({
   const activeSong = songs.find((s) => s.id === activeSongId) || songs[0];
 
   const lineCount = activeSong?.rawLyrics.trim()
-    ? activeSong.rawLyrics.trim().split("\n").filter((l) => l.trim()).length
+    ? activeSong.rawLyrics
+        .trim()
+        .split("\n")
+        .filter((l) => l.trim()).length
     : 0;
 
   const processFiles = async (files: FileList | File[]) => {
@@ -139,7 +153,7 @@ export const LyricsInputSection: React.FC<LyricsInputSectionProps> = ({
               <FileText className="w-4 h-4" />
             </div>
             <h2 className="font-semibold text-base text-slate-900">1. Input Song Lyrics</h2>
-            <span className="px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-700 rounded-md border border-slate-200">
+            <span className="px-2 py-0.5 text-[0.65rem] font-medium bg-slate-100 text-slate-700 rounded-md border border-slate-200">
               {songs.length} {songs.length === 1 ? "Song" : "Songs"} in Batch
             </span>
           </div>
@@ -192,15 +206,17 @@ export const LyricsInputSection: React.FC<LyricsInputSectionProps> = ({
                 }`}
               >
                 <Music className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-slate-400"}`} />
-                <span className="max-w-[140px] truncate">
-                  {song.title || `Song #${idx + 1}`}
-                </span>
+                <span className="max-w-[140px] truncate">{song.title || `Song #${idx + 1}`}</span>
 
                 {song.status === "ready" && (
-                  <CheckCircle2 className={`w-3.5 h-3.5 ${isSelected ? "text-emerald-200" : "text-emerald-600"}`} />
+                  <CheckCircle2
+                    className={`w-3.5 h-3.5 ${isSelected ? "text-emerald-200" : "text-emerald-600"}`}
+                  />
                 )}
                 {song.status === "error" && (
-                  <AlertCircle className={`w-3.5 h-3.5 ${isSelected ? "text-red-200" : "text-red-500"}`} />
+                  <AlertCircle
+                    className={`w-3.5 h-3.5 ${isSelected ? "text-red-200" : "text-red-500"}`}
+                  />
                 )}
 
                 {songs.length > 1 && (
@@ -210,7 +226,9 @@ export const LyricsInputSection: React.FC<LyricsInputSectionProps> = ({
                       onRemoveSong(song.id);
                     }}
                     className={`p-0.5 rounded hover:bg-black/10 transition ${
-                      isSelected ? "text-white/80 hover:text-white" : "text-slate-400 hover:text-red-600"
+                      isSelected
+                        ? "text-white/80 hover:text-white"
+                        : "text-slate-400 hover:text-red-600"
                     }`}
                     title="Remove song"
                   >
@@ -270,7 +288,7 @@ export const LyricsInputSection: React.FC<LyricsInputSectionProps> = ({
             {/* Textarea Floating Bar */}
             <div className="absolute bottom-3 right-3 flex items-center space-x-2">
               {lineCount > 0 && (
-                <span className="px-2 py-1 rounded-md bg-white/90 border border-slate-200 text-[10px] text-orange-700 font-medium shadow-xs">
+                <span className="px-2 py-1 rounded-md bg-white/90 border border-slate-200 text-[0.59rem] text-orange-700 font-medium shadow-xs">
                   {lineCount} {lineCount === 1 ? "line" : "lines"} ({lineCount} slides)
                 </span>
               )}

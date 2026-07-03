@@ -76,9 +76,12 @@ export const ExportSection: React.FC<ExportSectionProps> = ({
             <h2 className="font-bold text-lg text-slate-900">4. Export PowerPoint Presentation</h2>
           </div>
           <p className="text-xs text-slate-600">
-            Generates <span className="font-semibold text-orange-600">{totalSlides} PowerPoint slides</span> for active song (1 blank start slide + {validLineCount} lyric slides + 1 blank end slide)
+            Generates{" "}
+            <span className="font-semibold text-orange-600">{totalSlides} PowerPoint slides</span>{" "}
+            for active song (1 blank start slide + {validLineCount} lyric slides + 1 blank end
+            slide)
           </p>
-          <div className="flex items-center space-x-3 text-[11px] text-slate-500 pt-1">
+          <div className="flex items-center space-x-3 text-[0.65rem] text-slate-500 pt-1">
             <span className="flex items-center">
               <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
               100% Native `.pptx` Format

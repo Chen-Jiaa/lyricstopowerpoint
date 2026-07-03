@@ -8,6 +8,20 @@ import { GoogleGenAI, Type } from "@google/genai";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Detect Gemini usage/rate-limit (quota) errors. The SDK may signal a quota
+// hit via a numeric status/code or via the message string, so check all of them.
+function isRateLimitError(err: any): boolean {
+  const status = err?.status ?? err?.code ?? err?.response?.status;
+  if (status === 429) return true;
+  const message = String(err?.message ?? "");
+  return (
+    message.includes("429") ||
+    message.includes("RESOURCE_EXHAUSTED") ||
+    message.includes("Quota exceeded") ||
+    message.includes("rate limit")
+  );
+}
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -31,7 +45,8 @@ async function startServer() {
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
         return res.status(500).json({
-          error: "GEMINI_API_KEY environment variable is not set. Please set it in Settings > Secrets."
+          error:
+            "GEMINI_API_KEY environment variable is not set. Please set it in Settings > Secrets.",
         });
       }
 
@@ -59,12 +74,13 @@ Guidelines:
 - Skip empty blank lines.
 - Automatically detect Chinese vs English lines: generate tone-less Pinyin for Chinese words; leave "pinyin" as "" for English/non-Chinese lines.`;
 
-      const userInstructionPrompt = customPrompt && customPrompt.trim().length > 0
-        ? `Custom Formatting Instructions:\n${customPrompt}\n\nSong Lyrics:\n${lyrics}`
-        : `Please process the following song lyrics into slide line objects (1 line per slide). Generate Pinyin only if Chinese characters are present:\n\n${lyrics}`;
+      const userInstructionPrompt =
+        customPrompt && customPrompt.trim().length > 0
+          ? `Custom Formatting Instructions:\n${customPrompt}\n\nSong Lyrics:\n${lyrics}`
+          : `Please process the following song lyrics into slide line objects (1 line per slide). Generate Pinyin only if Chinese characters are present:\n\n${lyrics}`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash",
         contents: userInstructionPrompt,
         config: {
           systemInstruction: defaultSystemInstruction,
@@ -72,8 +88,14 @@ Guidelines:
           responseSchema: {
             type: Type.OBJECT,
             properties: {
-              title: { type: Type.STRING, description: "Song Title if recognized or found in lyrics, or empty string" },
-              artist: { type: Type.STRING, description: "Artist or Composer if recognized, or empty string" },
+              title: {
+                type: Type.STRING,
+                description: "Song Title if recognized or found in lyrics, or empty string",
+              },
+              artist: {
+                type: Type.STRING,
+                description: "Artist or Composer if recognized, or empty string",
+              },
               lines: {
                 type: Type.ARRAY,
                 description: "Array of lyric lines for PowerPoint slides",
@@ -83,15 +105,15 @@ Guidelines:
                     id: { type: Type.STRING, description: "Unique string ID for line" },
                     chinese: { type: Type.STRING, description: "Chinese words for text box 1" },
                     pinyin: { type: Type.STRING, description: "Pinyin line for text box 2" },
-                    translation: { type: Type.STRING, description: "Optional English translation" }
+                    translation: { type: Type.STRING, description: "Optional English translation" },
                   },
-                  required: ["chinese", "pinyin"]
-                }
-              }
+                  required: ["chinese", "pinyin"],
+                },
+              },
             },
-            required: ["lines"]
-          }
-        }
+            required: ["lines"],
+          },
+        },
       });
 
       const jsonText = response.text || "{}";
@@ -103,7 +125,7 @@ Guidelines:
           id: line.id || `line-${index + 1}-${Date.now()}`,
           chinese: line.chinese || "",
           pinyin: line.pinyin || "",
-          translation: line.translation || ""
+          translation: line.translation || "",
         }));
       } else {
         parsedData.lines = [];
@@ -111,10 +133,13 @@ Guidelines:
 
       res.json(parsedData);
     } catch (err: any) {
-      console.error("Error processing lyrics with Gemini:", err);
       let message = err.message || "An error occurred while processing lyrics with AI.";
-      if (message.includes("429") || message.includes("RESOURCE_EXHAUSTED") || message.includes("Quota exceeded")) {
-        message = "Gemini API rate limit or daily free tier quota reached (Free Tier limit: 20 requests/day per key for gemini-3.5-flash, or 15 RPM). Please retry in a few seconds or check your Gemini API key plan.";
+      if (isRateLimitError(err)) {
+        message =
+          "Gemini API rate limit or daily free tier quota reached (Free Tier limit: 20 requests/day per key for gemini-3.5-flash, or 15 RPM). Please retry in a few seconds or check your Gemini API key plan.";
+        console.error("Gemini usage limit hit while processing lyrics:", message, err);
+      } else {
+        console.error("Error processing lyrics with Gemini:", err);
       }
       res.status(500).json({ error: message });
     }
@@ -132,7 +157,8 @@ Guidelines:
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
         return res.status(500).json({
-          error: "GEMINI_API_KEY environment variable is not set. Please set it in Settings > Secrets."
+          error:
+            "GEMINI_API_KEY environment variable is not set. Please set it in Settings > Secrets.",
         });
       }
 
@@ -164,15 +190,16 @@ Guidelines:
         id: s.id || `song-${idx + 1}`,
         title: s.title || "",
         artist: s.artist || "",
-        rawLyrics: s.rawLyrics || ""
+        rawLyrics: s.rawLyrics || "",
       }));
 
-      const userInstructionPrompt = customPrompt && customPrompt.trim().length > 0
-        ? `Custom Formatting Instructions:\n${customPrompt}\n\nBatch Songs to Process:\n${JSON.stringify(songsPayload, null, 2)}`
-        : `Please process the following batch of songs into slide line objects for each song:\n\n${JSON.stringify(songsPayload, null, 2)}`;
+      const userInstructionPrompt =
+        customPrompt && customPrompt.trim().length > 0
+          ? `Custom Formatting Instructions:\n${customPrompt}\n\nBatch Songs to Process:\n${JSON.stringify(songsPayload, null, 2)}`
+          : `Please process the following batch of songs into slide line objects for each song:\n\n${JSON.stringify(songsPayload, null, 2)}`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash",
         contents: userInstructionPrompt,
         config: {
           systemInstruction: defaultSystemInstruction,
@@ -198,19 +225,19 @@ Guidelines:
                           id: { type: Type.STRING },
                           chinese: { type: Type.STRING },
                           pinyin: { type: Type.STRING },
-                          translation: { type: Type.STRING }
+                          translation: { type: Type.STRING },
                         },
-                        required: ["chinese", "pinyin"]
-                      }
-                    }
+                        required: ["chinese", "pinyin"],
+                      },
+                    },
                   },
-                  required: ["id", "lines"]
-                }
-              }
+                  required: ["id", "lines"],
+                },
+              },
             },
-            required: ["processedSongs"]
-          }
-        }
+            required: ["processedSongs"],
+          },
+        },
       });
 
       const jsonText = response.text || "{}";
@@ -218,10 +245,13 @@ Guidelines:
 
       res.json(parsedData);
     } catch (err: any) {
-      console.error("Error processing batch lyrics with Gemini:", err);
       let message = err.message || "An error occurred while processing batch lyrics with AI.";
-      if (message.includes("429") || message.includes("RESOURCE_EXHAUSTED") || message.includes("Quota exceeded")) {
-        message = "Gemini API rate limit or daily free tier quota reached. Please retry in a few seconds or check your Gemini API key plan.";
+      if (isRateLimitError(err)) {
+        message =
+          "Gemini API rate limit or daily free tier quota reached. Please retry in a few seconds or check your Gemini API key plan.";
+        console.error("Gemini usage limit hit while processing batch lyrics:", message, err);
+      } else {
+        console.error("Error processing batch lyrics with Gemini:", err);
       }
       res.status(500).json({ error: message });
     }

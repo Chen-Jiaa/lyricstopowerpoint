@@ -106,7 +106,7 @@ Output for each line:
                   <div className="font-medium text-slate-800 group-hover:text-orange-600">
                     {template.name}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-2">
+                  <div className="text-[0.59rem] text-slate-500 mt-0.5 line-clamp-2">
                     {template.desc}
                   </div>
                 </button>
@@ -122,7 +122,7 @@ Output for each line:
               </label>
               <button
                 onClick={handleReset}
-                className="text-[11px] text-slate-500 hover:text-orange-600 flex items-center space-x-1"
+                className="text-[0.65rem] text-slate-500 hover:text-orange-600 flex items-center space-x-1"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset to Default</span>
@@ -140,7 +140,9 @@ Output for each line:
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start space-x-2 text-xs text-amber-800">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-medium">Team Tip:</span> You can add rules like "Ignore verse headers", "Add traditional characters in brackets", or "Capitalize first pinyin letters".
+              <span className="font-medium">Team Tip:</span> You can add rules like "Ignore verse
+              headers", "Add traditional characters in brackets", or "Capitalize first pinyin
+              letters".
             </div>
           </div>
         </div>
