@@ -66,7 +66,7 @@ function buildPresentationInstance(lines: LyricLine[], config: PresentationConfi
         bold: true,
         align: config.textAlign || "center",
         valign: "middle",
-        margin: 0
+        margin: 0,
       });
     } else {
       // Dual text boxes (Chinese + Pinyin)
@@ -88,7 +88,7 @@ function buildPresentationInstance(lines: LyricLine[], config: PresentationConfi
         bold: true,
         align: config.textAlign || "center",
         valign: "middle",
-        margin: 0
+        margin: 0,
       });
 
       // Text Box 2: Pinyin
@@ -103,7 +103,7 @@ function buildPresentationInstance(lines: LyricLine[], config: PresentationConfi
         italic: false,
         align: config.textAlign || "center",
         valign: "top",
-        margin: 0
+        margin: 0,
       });
     }
   });
@@ -117,17 +117,14 @@ function buildPresentationInstance(lines: LyricLine[], config: PresentationConfi
   return { pptx, filename };
 }
 
-export async function generatePowerPoint(
-  lines: LyricLine[],
-  config: PresentationConfig
-) {
+export async function generatePowerPoint(lines: LyricLine[], config: PresentationConfig) {
   const { pptx, filename } = buildPresentationInstance(lines, config);
   return pptx.writeFile({ fileName: filename });
 }
 
 export async function generatePowerPointBlob(
   lines: LyricLine[],
-  config: PresentationConfig
+  config: PresentationConfig,
 ): Promise<{ blob: Blob; filename: string }> {
   const { pptx, filename } = buildPresentationInstance(lines, config);
   const blob = (await pptx.write({ outputType: "blob" })) as Blob;
@@ -137,7 +134,7 @@ export async function generatePowerPointBlob(
 export async function downloadBatchAsZip(
   songs: SongItem[],
   baseConfig: PresentationConfig,
-  zipFilename = "LyricstoSlide_Presentations.zip"
+  zipFilename = "LyricstoSlide_Presentations.zip",
 ) {
   const readySongs = songs.filter((s) => s.lines && s.lines.length > 0);
   if (readySongs.length === 0) return;

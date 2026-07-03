@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  ListChecks,
-  Plus,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
-  Sparkles,
-} from "lucide-react";
+import { ListChecks, Plus, Trash2, ArrowUp, ArrowDown, Sparkles } from "lucide-react";
 import { LyricLine } from "../types";
 
 interface SlideEditorTableProps {
@@ -39,7 +32,9 @@ export const SlideEditorTable: React.FC<SlideEditorTableProps> = ({
             <ListChecks className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-semibold text-base text-slate-900">3. Slide Line Editor ({lines.length} Slides)</h2>
+            <h2 className="font-semibold text-base text-slate-900">
+              3. Slide Line Editor ({lines.length} Slides)
+            </h2>
             <p className="text-xs text-slate-500">
               Edit lyric text or Pinyin for any slide before exporting
             </p>
@@ -71,13 +66,17 @@ export const SlideEditorTable: React.FC<SlideEditorTableProps> = ({
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center space-x-2">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                    isActive ? "bg-orange-600 text-white" : "bg-slate-100 text-slate-600 border border-slate-200"
-                  }`}>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[0.59rem] font-mono font-bold ${
+                      isActive
+                        ? "bg-orange-600 text-white"
+                        : "bg-slate-100 text-slate-600 border border-slate-200"
+                    }`}
+                  >
                     Slide #{idx + 1}
                   </span>
                   {isActive && (
-                    <span className="text-[10px] font-medium text-orange-600 flex items-center">
+                    <span className="text-[0.59rem] font-medium text-orange-600 flex items-center">
                       <Sparkles className="w-3 h-3 mr-1 text-orange-500" /> Previewing
                     </span>
                   )}
@@ -122,7 +121,7 @@ export const SlideEditorTable: React.FC<SlideEditorTableProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {/* Lyric Line Box */}
                 <div>
-                  <label className="text-[10px] uppercase font-mono text-orange-700 block mb-1">
+                  <label className="text-[0.59rem] uppercase font-mono text-orange-700 block mb-1">
                     Text Box 1: Lyric Line
                   </label>
                   <input
@@ -136,7 +135,7 @@ export const SlideEditorTable: React.FC<SlideEditorTableProps> = ({
 
                 {/* Pinyin Box */}
                 <div>
-                  <label className="text-[10px] uppercase font-mono text-amber-700 block mb-1">
+                  <label className="text-[0.59rem] uppercase font-mono text-amber-700 block mb-1">
                     Text Box 2: Pinyin (Optional)
                   </label>
                   <input

@@ -7,11 +7,7 @@ interface HelpModalProps {
   onOpenPromptConfig: () => void;
 }
 
-export const HelpModal: React.FC<HelpModalProps> = ({
-  isOpen,
-  onClose,
-  onOpenPromptConfig,
-}) => {
+export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, onOpenPromptConfig }) => {
   if (!isOpen) return null;
 
   return (
@@ -47,7 +43,8 @@ export const HelpModal: React.FC<HelpModalProps> = ({
             <div>
               <h4 className="font-semibold text-slate-800">Input Song Lyrics</h4>
               <p className="text-slate-600 mt-0.5">
-                Paste any song lyrics into the input box or upload .txt/.docx files. Each line break represents 1 slide.
+                Paste any song lyrics into the input box or upload .txt/.docx files. Each line break
+                represents 1 slide.
               </p>
             </div>
           </div>
@@ -62,8 +59,14 @@ export const HelpModal: React.FC<HelpModalProps> = ({
                 Gemini AI outputs clean slides on a black background with white text:
               </p>
               <ul className="mt-1 space-y-1 list-disc list-inside text-slate-700 pl-1">
-                <li><strong className="text-orange-700">Chinese Lyrics:</strong> Automatically includes tone-less Pinyin below the lyric text.</li>
-                <li><strong className="text-slate-800">English Lyrics:</strong> Generates clean centered single-text-box slides automatically.</li>
+                <li>
+                  <strong className="text-orange-700">Chinese Lyrics:</strong> Automatically
+                  includes tone-less Pinyin below the lyric text.
+                </li>
+                <li>
+                  <strong className="text-slate-800">English Lyrics:</strong> Generates clean
+                  centered single-text-box slides automatically.
+                </li>
               </ul>
             </div>
           </div>
@@ -75,7 +78,8 @@ export const HelpModal: React.FC<HelpModalProps> = ({
             <div>
               <h4 className="font-semibold text-slate-800">Slide Line Editor</h4>
               <p className="text-slate-600 mt-0.5">
-                Edit lyric text or Pinyin for any slide line before exporting, reorder slides, or add new slide lines.
+                Edit lyric text or Pinyin for any slide line before exporting, reorder slides, or
+                add new slide lines.
               </p>
             </div>
           </div>
@@ -87,7 +91,9 @@ export const HelpModal: React.FC<HelpModalProps> = ({
             <div>
               <h4 className="font-semibold text-slate-800">1-Click PPTX Export / Batch ZIP</h4>
               <p className="text-slate-600 mt-0.5">
-                Download a clean `.pptx` PowerPoint presentation containing 1 blank slide at the start, lyric slides in the middle, and 1 blank slide at the end. Download multiple songs in a single ZIP file.
+                Download a clean `.pptx` PowerPoint presentation containing 1 blank slide at the
+                start, lyric slides in the middle, and 1 blank slide at the end. Download multiple
+                songs in a single ZIP file.
               </p>
             </div>
           </div>

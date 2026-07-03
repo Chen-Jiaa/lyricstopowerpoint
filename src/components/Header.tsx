@@ -17,9 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand & Title */}
         <div className="flex items-center space-x-3">
-          <h1 className="font-bold text-lg text-slate-900 tracking-tight">
-            LyricstoSlide
-          </h1>
+          <h1 className="font-bold text-lg text-slate-900 tracking-tight">LyricstoSlide</h1>
         </div>
 
         {/* Actions */}

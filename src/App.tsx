@@ -94,15 +94,11 @@ export default function App() {
 
   // Handler: Update active song fields
   const handleUpdateActiveSong = (fields: Partial<SongItem>) => {
-    setSongs((prev) =>
-      prev.map((s) => (s.id === activeSongId ? { ...s, ...fields } : s))
-    );
+    setSongs((prev) => prev.map((s) => (s.id === activeSongId ? { ...s, ...fields } : s)));
   };
 
   // Handler: Add multiple songs from files
-  const handleAddMultipleSongsFromFiles = (
-    newSongs: { title: string; rawLyrics: string }[]
-  ) => {
+  const handleAddMultipleSongsFromFiles = (newSongs: { title: string; rawLyrics: string }[]) => {
     const createdSongs: SongItem[] = newSongs.map((ns, idx) => ({
       id: `song-${Date.now()}-${idx}`,
       title: ns.title,
@@ -175,15 +171,20 @@ export default function App() {
       setErrorMsg(err.message || "Failed to process lyrics with AI.");
       setSongs((prev) =>
         prev.map((s) =>
-          s.id === activeSong.id ? { ...s, status: "error", errorMsg: err.message } : s
-        )
+          s.id === activeSong.id ? { ...s, status: "error", errorMsg: err.message } : s,
+        ),
       );
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // Process all songs in queue via single batch API call
+  // Max songs sent to the AI in a single request. Larger queues are split into
+  // several sequential batches so long outputs stay accurate and one failing
+  // chunk doesn't take down the whole queue.
+  const BATCH_SIZE = 4;
+
+  // Process all songs in queue, split into chunks of BATCH_SIZE
   const handleProcessAllSongs = async () => {
     if (songs.length === 0) return;
 
@@ -193,62 +194,78 @@ export default function App() {
     setIsProcessing(true);
     setErrorMsg(null);
 
-    try {
-      const response = await fetch("/api/process-lyrics-batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          songs: songsToProcess,
-          customPrompt: customPrompt,
-        }),
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || `HTTP ${response.status}: Failed to process batch lyrics`);
-      }
-
-      const data = await response.json();
-      const processedList: any[] = data.processedSongs || [];
-
-      // Map results back to song items
-      const processedMap = new Map<string, any>();
-      processedList.forEach((ps) => {
-        if (ps.id) processedMap.set(ps.id, ps);
-      });
-
-      setSongs((prev) =>
-        prev.map((song) => {
-          if (!song.rawLyrics.trim()) return song;
-          const result = processedMap.get(song.id);
-          if (result && Array.isArray(result.lines) && result.lines.length > 0) {
-            return {
-              ...song,
-              title: song.title || result.title || "",
-              artist: song.artist || result.artist || "",
-              lines: result.lines.map((l: any, idx: number) => ({
-                id: l.id || `line-${idx + 1}-${Date.now()}`,
-                chinese: l.chinese || "",
-                pinyin: l.pinyin || "",
-              })),
-              status: "ready",
-              errorMsg: undefined,
-            };
-          } else {
-            return {
-              ...song,
-              status: "error",
-              errorMsg: "No slide lines generated for this song.",
-            };
-          }
-        })
-      );
-      setActiveSlideIndex(0);
-    } catch (err: any) {
-      setErrorMsg(err.message || "Failed to process batch songs.");
-    } finally {
-      setIsProcessing(false);
+    // Split into chunks of at most BATCH_SIZE songs
+    const chunks: SongItem[][] = [];
+    for (let i = 0; i < songsToProcess.length; i += BATCH_SIZE) {
+      chunks.push(songsToProcess.slice(i, i + BATCH_SIZE));
     }
+
+    // Accumulate results across all chunks before updating state
+    const processedMap = new Map<string, any>();
+    const chunkErrors: string[] = [];
+
+    for (const chunk of chunks) {
+      try {
+        const response = await fetch("/api/process-lyrics-batch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            songs: chunk,
+            customPrompt: customPrompt,
+          }),
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(
+            errData.error || `HTTP ${response.status}: Failed to process batch lyrics`,
+          );
+        }
+
+        const data = await response.json();
+        const processedList: any[] = data.processedSongs || [];
+        processedList.forEach((ps) => {
+          if (ps.id) processedMap.set(ps.id, ps);
+        });
+      } catch (err: any) {
+        chunkErrors.push(err.message || "Failed to process batch songs.");
+      }
+    }
+
+    setSongs((prev) =>
+      prev.map((song) => {
+        if (!song.rawLyrics.trim()) return song;
+        const result = processedMap.get(song.id);
+        if (result && Array.isArray(result.lines) && result.lines.length > 0) {
+          return {
+            ...song,
+            title: song.title || result.title || "",
+            artist: song.artist || result.artist || "",
+            lines: result.lines.map((l: any, idx: number) => ({
+              id: l.id || `line-${idx + 1}-${Date.now()}`,
+              chinese: l.chinese || "",
+              pinyin: l.pinyin || "",
+            })),
+            status: "ready",
+            errorMsg: undefined,
+          };
+        } else {
+          return {
+            ...song,
+            status: "error",
+            errorMsg: "No slide lines generated for this song.",
+          };
+        }
+      }),
+    );
+    setActiveSlideIndex(0);
+
+    if (chunkErrors.length > 0) {
+      // De-duplicate identical messages (e.g. the same quota error per chunk)
+      setErrorMsg(Array.from(new Set(chunkErrors)).join(" "));
+    }
+
+    setIsProcessing(false);
   };
 
   // Handlers for Slide Line Editor on active song
@@ -260,7 +277,7 @@ export default function App() {
           ...s,
           lines: s.lines.map((l) => (l.id === id ? { ...l, [field]: value } : l)),
         };
-      })
+      }),
     );
   };
 
@@ -285,7 +302,7 @@ export default function App() {
     }
 
     setSongs((prev) =>
-      prev.map((s) => (s.id === activeSongId ? { ...s, lines: updatedLines } : s))
+      prev.map((s) => (s.id === activeSongId ? { ...s, lines: updatedLines } : s)),
     );
   };
 
@@ -293,7 +310,7 @@ export default function App() {
     if (!activeSong || activeSong.lines.length <= 1) return;
     const updatedLines = activeSong.lines.filter((l) => l.id !== id);
     setSongs((prev) =>
-      prev.map((s) => (s.id === activeSongId ? { ...s, lines: updatedLines } : s))
+      prev.map((s) => (s.id === activeSongId ? { ...s, lines: updatedLines } : s)),
     );
     setActiveSlideIndex((prev) => Math.max(0, prev - 1));
   };
@@ -307,9 +324,7 @@ export default function App() {
     const [moved] = updated.splice(index, 1);
     updated.splice(targetIndex, 0, moved);
 
-    setSongs((prev) =>
-      prev.map((s) => (s.id === activeSongId ? { ...s, lines: updated } : s))
-    );
+    setSongs((prev) => prev.map((s) => (s.id === activeSongId ? { ...s, lines: updated } : s)));
     setActiveSlideIndex(targetIndex);
   };
 
